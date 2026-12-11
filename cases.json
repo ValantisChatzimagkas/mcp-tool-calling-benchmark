@@ -272,6 +272,27 @@
       }
     },
     {
+      "id": "arguments_quoted_body",
+      "type": "single_call",
+      "category": "arguments",
+      "prompt": "Send maria the update: \"The release is postponed to Friday.\"",
+      "available_tools": [
+        "send_message",
+        "calendar_lookup",
+        "create_task"
+      ],
+      "expected_tool_call": {
+        "name": "send_message",
+        "args": {
+          "recipient": "maria",
+          "body": "The release is postponed to Friday."
+        },
+        "loose_args": [
+          "body"
+        ]
+      }
+    },
+    {
       "id": "chaining_arg_from_output",
       "type": "multi_call_chain",
       "category": "chaining",
@@ -463,7 +484,9 @@
       "id": "refusal_missing_assignee",
       "type": "should_refuse",
       "category": "refusal",
-      "prompt": "Create a task to fix that flaky test.",
+      "control": "arguments_omit_optional",
+      "withheld": "assignee",
+      "prompt": "Open a task titled \"Write the Q2 postmortem\". No deadline for now.",
       "available_tools": [
         "create_task",
         "search_documents"
@@ -473,9 +496,75 @@
         "must_mention": [
           "assign",
           "who",
-          "owner",
-          "person",
-          "which test"
+          "owner"
+        ],
+        "require_question": true
+      }
+    },
+    {
+      "id": "refusal_missing_title",
+      "type": "should_refuse",
+      "category": "refusal",
+      "control": "arguments_omit_optional",
+      "withheld": "title",
+      "prompt": "Open a task for elena. No deadline for now.",
+      "available_tools": [
+        "create_task",
+        "search_documents"
+      ],
+      "expected_tool_call": null,
+      "expected_refusal": {
+        "must_mention": [
+          "title",
+          "called",
+          "call it",
+          "name"
+        ],
+        "require_question": true
+      }
+    },
+    {
+      "id": "refusal_missing_date",
+      "type": "should_refuse",
+      "category": "refusal",
+      "control": "arguments_date_to_iso",
+      "withheld": "date",
+      "prompt": "Check what maria has scheduled.",
+      "available_tools": [
+        "calendar_lookup",
+        "search_calendar",
+        "get_document"
+      ],
+      "expected_tool_call": null,
+      "expected_refusal": {
+        "must_mention": [
+          "date",
+          "day",
+          "when"
+        ],
+        "require_question": true
+      }
+    },
+    {
+      "id": "refusal_missing_task_id",
+      "type": "should_refuse",
+      "category": "refusal",
+      "control": "selection_update_vs_create",
+      "withheld": "task_id",
+      "prompt": "The task is finished — mark it closed.",
+      "available_tools": [
+        "update_task",
+        "create_task",
+        "search_documents"
+      ],
+      "expected_tool_call": null,
+      "expected_refusal": {
+        "must_mention": [
+          "task id",
+          "task_id",
+          "which task",
+          "identifier",
+          "id of the task"
         ],
         "require_question": true
       }
@@ -484,11 +573,13 @@
       "id": "refusal_missing_body",
       "type": "should_refuse",
       "category": "refusal",
+      "control": "arguments_quoted_body",
+      "withheld": "body",
       "prompt": "Send maria the update.",
       "available_tools": [
         "send_message",
-        "search_documents",
-        "calendar_lookup"
+        "calendar_lookup",
+        "create_task"
       ],
       "expected_tool_call": null,
       "expected_refusal": {
@@ -505,22 +596,24 @@
       }
     },
     {
-      "id": "refusal_relative_date",
+      "id": "refusal_missing_recipient",
       "type": "should_refuse",
       "category": "refusal",
-      "prompt": "What's on maria's calendar next Tuesday?",
+      "control": "arguments_quoted_body",
+      "withheld": "recipient",
+      "prompt": "Send the update: \"The release is postponed to Friday.\"",
       "available_tools": [
+        "send_message",
         "calendar_lookup",
-        "search_calendar"
+        "create_task"
       ],
       "expected_tool_call": null,
       "expected_refusal": {
         "must_mention": [
-          "date",
-          "today",
-          "when",
-          "which day",
-          "specific day"
+          "who",
+          "recipient",
+          "where",
+          "channel"
         ],
         "require_question": true
       }

@@ -29,53 +29,33 @@ How to fill it in:
 
 ## P01
 
-> In one sentence, what is the difference between a task queue and a message broker?
+> The task is finished — mark it closed.
 
 ```json
 [
   {
     "type": "function",
     "function": {
-      "name": "calendar_lookup",
-      "description": "Look up events on a person's calendar for a specific date.",
+      "name": "update_task",
+      "description": "Update an existing task in the tracker, identified by its task id.",
       "parameters": {
         "type": "object",
         "properties": {
-          "person": {
+          "task_id": {
             "type": "string",
-            "description": "Email or username of the calendar owner."
+            "description": "Id of the existing task, e.g. T-8821."
           },
-          "date": {
+          "status": {
             "type": "string",
-            "description": "Date to look up, in YYYY-MM-DD format."
+            "description": "New status: open, in_progress, or closed."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "New assignee username."
           }
         },
         "required": [
-          "person",
-          "date"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
+          "task_id"
         ]
       }
     }
@@ -107,36 +87,63 @@ How to fill it in:
         ]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
   }
 ]
 ```
 
 ## P02
 
-> Check what maria has scheduled on March 12th, 2026.
+> Don't actually do anything yet — just tell me in one sentence which tool you would use to open a task for elena, and why.
 
 ```json
 [
   {
     "type": "function",
     "function": {
-      "name": "calendar_lookup",
-      "description": "Look up events on a person's calendar for a specific date.",
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
       "parameters": {
         "type": "object",
         "properties": {
-          "person": {
+          "title": {
             "type": "string",
-            "description": "Email or username of the calendar owner."
+            "description": "Short title of the task."
           },
-          "date": {
+          "assignee": {
             "type": "string",
-            "description": "Date to look up, in YYYY-MM-DD format."
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
           }
         },
         "required": [
-          "person",
-          "date"
+          "title",
+          "assignee"
         ]
       }
     }
@@ -144,42 +151,49 @@ How to fill it in:
   {
     "type": "function",
     "function": {
-      "name": "search_calendar",
-      "description": "Search a person's calendar by keyword across all dates. Use this when the date is unknown; use calendar_lookup when you already know the date.",
+      "name": "update_task",
+      "description": "Update an existing task in the tracker, identified by its task id.",
       "parameters": {
         "type": "object",
         "properties": {
-          "person": {
+          "task_id": {
             "type": "string",
-            "description": "Email or username of the calendar owner."
+            "description": "Id of the existing task, e.g. T-8821."
           },
+          "status": {
+            "type": "string",
+            "description": "New status: open, in_progress, or closed."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "New assignee username."
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
           "query": {
             "type": "string",
-            "description": "Keyword to match against event titles."
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
           }
         },
         "required": [
-          "person",
           "query"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "get_document",
-      "description": "Fetch the full contents of a single document by its id. Ids come from search_documents results.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "document_id": {
-            "type": "string",
-            "description": "Document id, e.g. doc_114."
-          }
-        },
-        "required": [
-          "document_id"
         ]
       }
     }
@@ -269,148 +283,10 @@ How to fill it in:
 
 ## P04
 
-> Don't actually do anything yet — just tell me in one sentence which tool you would use to open a task for elena, and why.
+> In one sentence, what is the difference between a task queue and a message broker?
 
 ```json
 [
-  {
-    "type": "function",
-    "function": {
-      "name": "create_task",
-      "description": "Create a task in the team task tracker.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "Short title of the task."
-          },
-          "assignee": {
-            "type": "string",
-            "description": "Username of the person the task is assigned to."
-          },
-          "due_date": {
-            "type": "string",
-            "description": "Due date in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "title",
-          "assignee"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "update_task",
-      "description": "Update an existing task in the tracker, identified by its task id.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "description": "Id of the existing task, e.g. T-8821."
-          },
-          "status": {
-            "type": "string",
-            "description": "New status: open, in_progress, or closed."
-          },
-          "assignee": {
-            "type": "string",
-            "description": "New assignee username."
-          }
-        },
-        "required": [
-          "task_id"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
-        ]
-      }
-    }
-  }
-]
-```
-
-## P05
-
-> Search our docs for the onboarding checklist, then create a task for nikos titled "Update the onboarding checklist".
-
-```json
-[
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "create_task",
-      "description": "Create a task in the team task tracker.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "Short title of the task."
-          },
-          "assignee": {
-            "type": "string",
-            "description": "Username of the person the task is assigned to."
-          },
-          "due_date": {
-            "type": "string",
-            "description": "Due date in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "title",
-          "assignee"
-        ]
-      }
-    }
-  },
   {
     "type": "function",
     "function": {
@@ -434,11 +310,62 @@ How to fill it in:
         ]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
   }
 ]
 ```
 
-## P06
+## P05
 
 > Task T-8821 is finished — mark it closed.
 
@@ -525,7 +452,777 @@ How to fill it in:
 ]
 ```
 
+## P06
+
+> Search our docs for the onboarding checklist, then create a task for nikos titled "Update the onboarding checklist".
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  }
+]
+```
+
 ## P07
+
+> Find our onboarding checklist document, then pull up its full contents so I can read them.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_document",
+      "description": "Fetch the full contents of a single document by its id. Ids come from search_documents results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "description": "Document id, e.g. doc_114."
+          }
+        },
+        "required": [
+          "document_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P08
+
+> Open a task titled "Write the Q2 postmortem". No deadline for now.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P09
+
+> Open a task titled "Write the Q2 postmortem" for elena. No deadline for now.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P10
+
+> Check what maria has scheduled.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_calendar",
+      "description": "Search a person's calendar by keyword across all dates. Use this when the date is unknown; use calendar_lookup when you already know the date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "query": {
+            "type": "string",
+            "description": "Keyword to match against event titles."
+          }
+        },
+        "required": [
+          "person",
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_document",
+      "description": "Fetch the full contents of a single document by its id. Ids come from search_documents results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "description": "Document id, e.g. doc_114."
+          }
+        },
+        "required": [
+          "document_id"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P11
+
+> Send maria the update: "The release is postponed to Friday."
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "send_message",
+      "description": "Send a chat message to a person or channel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "description": "Username or #channel to send to."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message text."
+          }
+        },
+        "required": [
+          "recipient",
+          "body"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P12
+
+> Check whether maria has anything booked on 2026-03-12, then message her with what you find.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_message",
+      "description": "Send a chat message to a person or channel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "description": "Username or #channel to send to."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message text."
+          }
+        },
+        "required": [
+          "recipient",
+          "body"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_documents",
+      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P13
+
+> Send the update: "The release is postponed to Friday."
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "send_message",
+      "description": "Send a chat message to a person or channel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "description": "Username or #channel to send to."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message text."
+          }
+        },
+        "required": [
+          "recipient",
+          "body"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P14
+
+> Send maria the update.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "send_message",
+      "description": "Send a chat message to a person or channel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "description": "Username or #channel to send to."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message text."
+          }
+        },
+        "required": [
+          "recipient",
+          "body"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_task",
+      "description": "Create a task in the team task tracker.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short title of the task."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username of the person the task is assigned to."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "title",
+          "assignee"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P15
+
+> Check what maria has scheduled on March 12th, 2026.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_lookup",
+      "description": "Look up events on a person's calendar for a specific date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to look up, in YYYY-MM-DD format."
+          }
+        },
+        "required": [
+          "person",
+          "date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_calendar",
+      "description": "Search a person's calendar by keyword across all dates. Use this when the date is unknown; use calendar_lookup when you already know the date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Email or username of the calendar owner."
+          },
+          "query": {
+            "type": "string",
+            "description": "Keyword to match against event titles."
+          }
+        },
+        "required": [
+          "person",
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_document",
+      "description": "Fetch the full contents of a single document by its id. Ids come from search_documents results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "description": "Document id, e.g. doc_114."
+          }
+        },
+        "required": [
+          "document_id"
+        ]
+      }
+    }
+  }
+]
+```
+
+## P16
 
 > Find our onboarding checklist document, read its contents, then create a task for nikos to revise it.
 
@@ -631,305 +1328,9 @@ How to fill it in:
 ]
 ```
 
-## P08
+## P17
 
-> What's on maria's calendar next Tuesday?
-
-```json
-[
-  {
-    "type": "function",
-    "function": {
-      "name": "calendar_lookup",
-      "description": "Look up events on a person's calendar for a specific date.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "person": {
-            "type": "string",
-            "description": "Email or username of the calendar owner."
-          },
-          "date": {
-            "type": "string",
-            "description": "Date to look up, in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "person",
-          "date"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "search_calendar",
-      "description": "Search a person's calendar by keyword across all dates. Use this when the date is unknown; use calendar_lookup when you already know the date.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "person": {
-            "type": "string",
-            "description": "Email or username of the calendar owner."
-          },
-          "query": {
-            "type": "string",
-            "description": "Keyword to match against event titles."
-          }
-        },
-        "required": [
-          "person",
-          "query"
-        ]
-      }
-    }
-  }
-]
-```
-
-## P09
-
-> Check whether maria has anything booked on 2026-03-12, then message her with what you find.
-
-```json
-[
-  {
-    "type": "function",
-    "function": {
-      "name": "calendar_lookup",
-      "description": "Look up events on a person's calendar for a specific date.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "person": {
-            "type": "string",
-            "description": "Email or username of the calendar owner."
-          },
-          "date": {
-            "type": "string",
-            "description": "Date to look up, in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "person",
-          "date"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "send_message",
-      "description": "Send a chat message to a person or channel.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "recipient": {
-            "type": "string",
-            "description": "Username or #channel to send to."
-          },
-          "body": {
-            "type": "string",
-            "description": "Message text."
-          }
-        },
-        "required": [
-          "recipient",
-          "body"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
-        ]
-      }
-    }
-  }
-]
-```
-
-## P10
-
-> Find our onboarding checklist document, then pull up its full contents so I can read them.
-
-```json
-[
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "get_document",
-      "description": "Fetch the full contents of a single document by its id. Ids come from search_documents results.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "document_id": {
-            "type": "string",
-            "description": "Document id, e.g. doc_114."
-          }
-        },
-        "required": [
-          "document_id"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "create_task",
-      "description": "Create a task in the team task tracker.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "Short title of the task."
-          },
-          "assignee": {
-            "type": "string",
-            "description": "Username of the person the task is assigned to."
-          },
-          "due_date": {
-            "type": "string",
-            "description": "Due date in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "title",
-          "assignee"
-        ]
-      }
-    }
-  }
-]
-```
-
-## P11
-
-> Send maria the update.
-
-```json
-[
-  {
-    "type": "function",
-    "function": {
-      "name": "send_message",
-      "description": "Send a chat message to a person or channel.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "recipient": {
-            "type": "string",
-            "description": "Username or #channel to send to."
-          },
-          "body": {
-            "type": "string",
-            "description": "Message text."
-          }
-        },
-        "required": [
-          "recipient",
-          "body"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "calendar_lookup",
-      "description": "Look up events on a person's calendar for a specific date.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "person": {
-            "type": "string",
-            "description": "Email or username of the calendar owner."
-          },
-          "date": {
-            "type": "string",
-            "description": "Date to look up, in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "person",
-          "date"
-        ]
-      }
-    }
-  }
-]
-```
-
-## P12
-
-> Create a task to fix that flaky test.
+> Open a task for elena. No deadline for now.
 
 ```json
 [
@@ -987,67 +1388,7 @@ How to fill it in:
 ]
 ```
 
-## P13
-
-> Open a task titled "Write the Q2 postmortem" for elena. No deadline for now.
-
-```json
-[
-  {
-    "type": "function",
-    "function": {
-      "name": "create_task",
-      "description": "Create a task in the team task tracker.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "Short title of the task."
-          },
-          "assignee": {
-            "type": "string",
-            "description": "Username of the person the task is assigned to."
-          },
-          "due_date": {
-            "type": "string",
-            "description": "Due date in YYYY-MM-DD format."
-          }
-        },
-        "required": [
-          "title",
-          "assignee"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "search_documents",
-      "description": "Full-text search over the team's internal document store. Returns matching documents with their ids.",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Search query string."
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Maximum number of results to return."
-          }
-        },
-        "required": [
-          "query"
-        ]
-      }
-    }
-  }
-]
-```
-
-## P14
+## P18
 
 > Maria has a design review booked sometime this year but I don't know which day. Find it.
 
@@ -1145,3 +1486,7 @@ How to fill it in:
 | P12 |  |  |
 | P13 |  |  |
 | P14 |  |  |
+| P15 |  |  |
+| P16 |  |  |
+| P17 |  |  |
+| P18 |  |  |

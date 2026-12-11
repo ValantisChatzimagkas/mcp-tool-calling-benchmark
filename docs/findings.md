@@ -4,9 +4,9 @@ Back to the [README](../README.md).
 
 
 These findings describe the pre-SOL-103 suite (21 canned cases); no number below was
-re-measured on the current 20-case suite, which replaced the saturated cases with
-server-backed ones. See [docs/cases.md](cases.md#groq-results-for-the-new-categories)
-for the new categories.
+re-measured on the current 24-case suite, which replaced the saturated cases with
+server-backed ones (SOL-103) and rebuilt the refusal cases (SOL-104). See
+[docs/cases.md](cases.md#groq-results-for-the-new-categories) for the new categories.
 
 `refusal` and `chaining` carry the signal — confirmed by 3 replicated runs per case,
 not a single sample. In the last full sweep (3 models × 21 cases × 3 runs, 189

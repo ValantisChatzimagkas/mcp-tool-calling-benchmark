@@ -21,8 +21,8 @@ retries — that's most of why a full sweep takes longer than the raw call count
 The `ollama` profile sets the delay to `0` (and 429 retries to `0`) for a local server,
 where this doesn't apply.
 
-Repeats multiply the call count, not the pacing logic: 20 cases × 3 models × 3 runs is
-roughly 180 base calls (more once chaining cases' internal turns are counted: each
+Repeats multiply the call count, not the pacing logic: 24 cases × 3 models × 3 runs is
+roughly 216 base calls (more once chaining cases' internal turns are counted: each
 step of a chain is another request). A `registry` case costs one ~4k-token request per
 run, so it takes half of qwen's 8000-token minute by itself; a chained registry case
 (2–3 requests of that size) would exhaust the retries, which is why none exists. Use

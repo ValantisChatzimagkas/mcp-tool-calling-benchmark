@@ -17,8 +17,8 @@ create-task call, and so on).
 
 **What this does not test:**
 
-- **The MCP protocol, beyond a small stdio slice.** The main sweep (`cases.json`, 20
-  cases) mixes two kinds. 14 cases use hand-authored tool schemas sent directly as
+- **The MCP protocol, beyond a small stdio slice.** The main sweep (`cases.json`, 24
+  cases) mixes two kinds. 18 cases use hand-authored tool schemas sent directly as
   OpenAI-format `tools` and canned tool results: no JSON-RPC, no `tools/list` /
   `tools/call`, no MCP server. A real MCP server's schemas are known to be messier than
   hand-written ones ([BFCL v4's own notes say
@@ -33,15 +33,15 @@ create-task call, and so on).
   `tools/call` are exercised: HTTP/SSE transport, resources, prompts and auth are not.
 - **The self-hosted stack, beyond one small run.** The full sweep ran against Groq's
   hosted inference. `BACKEND=ollama` has been run on one CPU laptop: `qwen3:4b` and
-  `qwen3:8b` at `Q4_K_M`, Ollama 0.40.17, the current 20-case suite, **1 run per case**
-  (not 3) — see [docs/local-ollama.md](docs/local-ollama.md). Replicated local runs,
+  `qwen3:8b` at `Q4_K_M`, Ollama 0.40.17, the 20-case suite as it then was (suite since
+  changed, SOL-104), **1 run per case** (not 3) — see [docs/local-ollama.md](docs/local-ollama.md). Replicated local runs,
   hosted-vs-local differences, other quantizations, and other serving stacks
   (llama.cpp, vLLM) are untested, not assumed fine.
 - **A certification.** A model passing every case here is evidence it's a reasonable
   *candidate* for MCP-style tool use, not proof it will behave identically in a real
   MCP-based agent. Treat results as a screening signal, not a verdict. See
   [Known limitations](docs/known-limitations.md) for the specific gaps in the current
-  20-case suite.
+  24-case suite.
 
 ## Quickstart
 
@@ -81,7 +81,7 @@ local Ollama server, set `BACKEND=ollama` — see
 
 From the last full sweep, which predates SOL-103 and ran the old 21-case, all-canned
 suite (3 models × 21 cases × 3 runs, Groq-hosted); it does not describe the current
-20-case suite. Details and caveats in [docs/findings.md](docs/findings.md).
+24-case suite. Details and caveats in [docs/findings.md](docs/findings.md).
 
 - `refusal` and `chaining` carry the signal. `selection`, `arguments` and `restraint`
   passed every run for every model, so they contribute no discriminating evidence.

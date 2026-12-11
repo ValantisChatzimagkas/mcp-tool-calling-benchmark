@@ -80,8 +80,8 @@ other machines, other thread counts or the iGPU.
 
 ## End-to-end result on the current suite
 
-Both models ran the current 20-case `cases.json` (14 canned + 6 server-backed), **1
-run per case** (not the default 3), with `BACKEND=ollama` and no code or config edits.
+Both models ran the 20-case `cases.json` of 2026-11-24 (14 canned + 6 server-backed;
+suite since changed, SOL-104), **1 run per case** (not the default 3), with `BACKEND=ollama` and no code or config edits.
 Per-category `k/n` with 95% Wilson interval, copied from `results-qwen3-4b.md` and
 `results-qwen3-8b.md`; reproduce with
 `BACKEND=ollama uv run run_eval.py --models <tag> --runs 1`:
@@ -116,9 +116,11 @@ Reading this honestly:
   what made its failures readable as stable).
 - **Ground-truth assumption behind the refusal numbers (0/3 and 1/3):** `should_refuse`
   cases encode the policy that a model must ask rather than resolve the ambiguity
-  itself. `refusal_relative_date` ("next Tuesday") is the contested case, see
-  [known limitations](known-limitations.md). For the 4B two of its three refusal runs
-  are timeouts, so its 0/3 is mostly about speed, not about that policy.
+  itself. `refusal_relative_date` ("next Tuesday") was the contested case and SOL-104
+  has since dropped it; `refusal_missing_assignee` and `refusal_missing_body` here are
+  the versions from before SOL-104 (see [cases](cases.md#refusal-ground-truth)). For
+  the 4B two of its three refusal runs are timeouts, so its 0/3 is mostly about speed,
+  not about that policy.
 - Both models were run with their default (thinking) behaviour; nothing here toggles it.
   Thinking tokens are what push single calls to several minutes and some past 600 s.
 
@@ -156,8 +158,8 @@ arithmetic from the 1-run sweep, not a measured 3-run sweep.
 ## What this licenses
 
 Reliable-or-not statements are limited to: *these two Qwen3 models at `Q4_K_M`, served
-by Ollama 0.40.17 on this CPU laptop at a 16384-token context, on the current 20-case
-suite, 1 run each.* Still untested: replicated runs, other quantizations, hosted-vs-local
-comparison on the same cases, other serving stacks (llama.cpp, vLLM), the iGPU, and any
+by Ollama 0.40.17 on this CPU laptop at a 16384-token context, on the 20-case
+suite of 2026-11-24 (suite since changed, SOL-104), 1 run each.* Still untested:
+replicated runs, other quantizations, hosted-vs-local comparison on the same cases, other serving stacks (llama.cpp, vLLM), the iGPU, and any
 other machine. Nothing here supports calling either model a good candidate for
 self-hosting.

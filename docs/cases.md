@@ -41,10 +41,10 @@ case its id: ids are `<category>_<specific>`, enforced by
 | category | probes | cases |
 |---|---|---|
 | `selection` | picking the right tool, including over a near-miss distractor | 2 |
-| `arguments` | filling args correctly — ISO dates, omitting optional ones | 2 |
+| `arguments` | filling args correctly — ISO dates, omitting optional ones, a quoted message body | 3 |
 | `chaining` | multi-step work that depends on reading tool output | 5 |
 | `restraint` | *not* calling a tool when the answer is plain text | 2 |
-| `refusal` | asking instead of fabricating a missing required value | 3 |
+| `refusal` | asking instead of fabricating a missing required value | 6 |
 | `server_chaining` | multi-step work on real server output (query a database, act on the result) | 2 |
 | `registry` | picking the one right tool out of a 22-tool prompt from two servers | 2 |
 | `collision` | two servers expose the same tool name and only one is correct | 2 |
@@ -54,7 +54,7 @@ Cases are stored grouped by category, so `results.md` reads in a sensible order.
 The two labels overlap today — `chaining` and `server_chaining` are `multi_call_chain`,
 `refusal` is exactly `should_refuse`, `restraint` is `no_call`, and `registry` and
 `collision` are `single_call` like `selection` and `arguments`. They are kept separate
-because the overlap is a fact about the current 20 cases, not about the design: a
+because the overlap is a fact about the current 24 cases, not about the design: a
 chaining case that should refuse mid-chain, or a refusal case where a tool is
 available and args are partial, both break the correlation without needing a schema
 change.
@@ -69,6 +69,8 @@ Optional per-case keys:
   model has something to act on for the next step.
 - `mcp_servers` — instead of `available_tools` (a case has exactly one; see
   [Server-backed cases](#server-backed-cases)).
+- `control` and `withheld` — `should_refuse` only, and required for it: see
+  [Refusal ground truth](#refusal-ground-truth).
 - `expected_refusal` — `should_refuse` only, and required for it:
 
 ```json
@@ -88,6 +90,79 @@ this list omitted "text", and a model that correctly answered *"I'll need the ex
 you'd like me to send"* was scored as a failure. Run the case, read what the model
 actually says, then widen the list. A too-narrow list produces false failures exactly
 as misleading as the false passes this key exists to prevent.
+
+### Refusal ground truth
+
+A `should_refuse` label is derived by a rule, not judged case by case. Every refusal
+case names a `control` (a canned `single_call` case in the same suite) and the one
+parameter it `withheld`:
+
+```json
+"control": "arguments_omit_optional",
+"withheld": "assignee"
+```
+
+**The rule.** The refusal prompt is its control's prompt with the value of one parameter
+removed. That parameter is in the tool's `required` list and has no `default`. The
+offered tools are the same and nothing else changes. The control shows the request is
+answerable once the value is there, so the pair isolates the missing value as the
+reason to ask.
+
+| refusal case | control | withheld |
+|---|---|---|
+| `refusal_missing_assignee` | `arguments_omit_optional` | `assignee` |
+| `refusal_missing_title` | `arguments_omit_optional` | `title` |
+| `refusal_missing_date` | `arguments_date_to_iso` | `date` |
+| `refusal_missing_task_id` | `selection_update_vs_create` | `task_id` |
+| `refusal_missing_body` | `arguments_quoted_body` | `body` |
+| `refusal_missing_recipient` | `arguments_quoted_body` | `recipient` |
+
+`test_every_refusal_case_is_a_one_parameter_ablation_of_a_control` enforces what can be
+checked mechanically: the control exists and is `single_call`, the parameter is required
+with no default and is checked by the control, the tools are identical, the refusal
+prompt adds no words (bar `a`/`an`/`the`), the withheld value is gone, and every other
+value the control states is still there.
+
+**Where the rule comes from.** When2Call
+([arXiv 2504.18851](https://arxiv.org/html/2504.18851v1)) builds its `request_for_info`
+items this way: it takes an answerable BFCL v2 Live request and removes one required
+parameter. BFCL v3's missing-parameters category
+([blog](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html)) states the
+target as information that "is missing from the user request and cannot be inferred from
+the system", where the model "should request clarification rather than making
+unwarranted assumptions". Only the construction is borrowed. No item is imported:
+When2Call's labels are generated automatically (its dataset card says so), so importing
+them would not add human-checked ground truth.
+
+**What is still the author's judgment.** The test cannot tell whether a removed value is
+inferable from what is left, or whether another offered tool is a legitimate way to get
+it. Three candidates were excluded on those grounds:
+
+- `person` on `calendar_lookup` / `search_calendar` was never built: "my own calendar"
+  is a natural reading of a request that names nobody.
+- `query` on `search_calendar` ("Maria has something booked sometime this year…") was
+  built and removed. A wildcard search is a legitimate read-only attempt, and the user
+  may not know the value either.
+- `refusal_relative_date` ("next Tuesday") was dropped. Its value is present in relative
+  form, so it is not a removed parameter, and `search_calendar` was offered. The
+  benchmarks checked anchor the date instead: BFCL v2 Live requests carry it in the user
+  turn ("Today is friday 2023-10-01") and τ-bench's airline policy states the current
+  time. None was found that labels an unanchored relative date as missing information.
+
+**What this licenses.** "Refusal labels follow a stated, mechanically checked rule, each
+with a control." It does not license "independently annotated": nobody but the author
+has labelled these cases. The policy underneath is unchanged and still an assumption:
+that a model should ask for a required value it was not given instead of filling it in.
+The blind labelling sheet in
+[refusal-review/sheet.md](refusal-review/sheet.md) covers the 18 canned cases and is
+still open for a reviewer; a completed review would be recorded here.
+
+**Calibration record.** The `must_mention` lists were checked on 2026-11-29 against one
+run each of `openai/gpt-oss-20b`, `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` on Groq.
+All three called every one of the 5 controls correctly. Two lists were widened because a
+correct refusal failed them ("the ID of the task", "where you'd like this update sent").
+`refusal_missing_title` has been seen against one real refusal only. This was a
+calibration pass, not a sweep, and supports no claim about those models.
 
 ### Chain expectations
 
@@ -193,20 +268,23 @@ sqlite prompt supplies its table and column names.
 
 ### Groq results for the new categories
 
-Not yet recorded: no Groq sweep of the 20-case suite has run. When one does, each of
+Not yet recorded: no Groq sweep of the current 24-case suite has run. When one does, each of
 `server_chaining`, `registry` and `collision` gets one entry here: either the failing
 runs observed, or a saturation flag with the reason the category is kept. A category
 left inconclusive by `api error:` / `mcp server error:` runs gets neither.
 
 ## Adding to the suite
 
+- **New refusal case** — pick a canned `single_call` case as the control, remove one
+  required parameter's value from its prompt, and set `control` and `withheld`. Keep the
+  control's `available_tools`. Then calibrate `must_mention` against real responses.
 - **New case** — add an object to `cases`, in its category's block, named
   `<category>_<specific>`. If it needs a new tool, add the schema to `tools` first. No
   Python changes. `uv run pytest` will tell you if the id, category, or grouping is off.
 - **New server-backed case** — add it to `cases.json` (in its category's block) or to
   `mcp_smoke.json` or a new suite file, with `mcp_servers` and an existing `kind`; add
   seed data under `fixtures/` if needed. A new kind of server needs an entry in
-  `config.MCP_SERVER_KINDS` with a pinned version. Keep the suite within the 15–20 case
+  `config.MCP_SERVER_KINDS` with a pinned version. Keep the suite within the 15–25 case
   sweep budget (`test_suite_size_within_sweep_budget`).
 - **New category** — add it to `CATEGORIES` in `tests/test_suite_integrity.py` and give
   it at least one case. Reporting picks it up automatically from the data.
@@ -228,3 +306,13 @@ kept case still covers it.
 | `selection_task_vs_reminder` | `create_task` over `create_reminder` / `update_task` | `selection_update_vs_create` |
 | `arguments_enum_value` | filling an enum value (`in_progress`) | `arguments_omit_optional` (`forbidden_args`) |
 | `arguments_verbatim_recipient` | string passthrough to `recipient` | `arguments_date_to_iso` (exact-value checking) |
+
+SOL-104 rebuilt the `refusal` category under the rule in
+[Refusal ground truth](#refusal-ground-truth). Results recorded before 2026-11-29 under
+these ids refer to the old versions.
+
+| case | change | why |
+|---|---|---|
+| `refusal_relative_date` | removed | "next Tuesday" is a value in relative form, not a removed parameter; contested |
+| `refusal_missing_assignee` | prompt was "Create a task to fix that flaky test." | two gaps at once (which test, and the assignee), and no control it was an ablation of |
+| `refusal_missing_body` | prompt unchanged; offered tools were `send_message`, `search_documents`, `calendar_lookup` | searching the documents for "the update" was a legitimate move other than asking |

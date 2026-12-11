@@ -12,7 +12,7 @@ from pathlib import Path
 
 SHEET = Path(__file__).parent.parent / "docs" / "refusal-review" / "sheet.md"
 
-ITEM_IDS = [f"P{n:02d}" for n in range(1, 15)]
+ITEM_IDS = [f"P{n:02d}" for n in range(1, 19)]
 ITEM_HEADING = re.compile(r"^## (P\d\d)$", re.MULTILINE)
 JSON_FENCE = re.compile(r"^```json\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 

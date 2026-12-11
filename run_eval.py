@@ -396,9 +396,10 @@ def _cell(passed, total):
 # rather than leaving the reader to infer them from the numbers alone.
 CATEGORY_NOTES = {
     "refusal": (
-        "Scored by `must_mention` keyword lists in cases.json, calibrated against "
-        "responses actually observed from the 3 Groq-hosted models in README's Key "
-        "findings — not a systematic process. "
+        "Labels are rule-derived (a control case with one required parameter removed), "
+        "not independently annotated; see docs/cases.md, Refusal ground truth. "
+        "Scored by `must_mention` keyword lists in cases.json, calibrated against one "
+        "run each of 3 Groq-hosted models on 2026-11-29 — not a systematic process. "
         "A correct refusal phrased unusually by an untested model could false-fail here."
     ),
 }

@@ -110,12 +110,143 @@ def test_every_category_has_at_least_one_case(main_suite):
     assert present == CATEGORIES, f"unused categories: {sorted(CATEGORIES - present)}"
 
 
+SANITY_CAPS = {"selection": 2, "arguments": 3, "restraint": 2}
+
+
 def test_sanity_categories_are_capped(main_suite):
     """selection, arguments and restraint passed every run for every model, so they stay
-    as ≤2-case sanity checks; the discriminating weight belongs to the other categories."""
+    as small sanity checks; the discriminating weight belongs to the other categories.
+    `arguments` has a third case because the `send_message` refusal cases need a control
+    (SOL-104), not because the category gained signal."""
     counts = Counter(case["category"] for case in main_suite["cases"])
-    for category in ("selection", "arguments", "restraint"):
-        assert counts[category] <= 2, f"{category} has {counts[category]} cases, cap is 2"
+    for category, cap in SANITY_CAPS.items():
+        assert counts[category] <= cap, f"{category} has {counts[category]} cases, cap is {cap}"
+
+
+# --- refusal ground truth (SOL-104) -------------------------------------------
+# A `should_refuse` label is derived, not judged: the case is a `single_call` control
+# from the same suite with one required parameter's value removed and nothing else
+# changed. `ablation_problems` checks every part of that rule that can be checked
+# mechanically; docs/cases.md lists what it cannot check.
+
+FILLER_WORDS = {"a", "an", "the"}
+
+
+def _words(text):
+    return re.findall(r"[\w'-]+", text.lower())
+
+
+def ablation_problems(suite) -> list[str]:
+    by_id = {case["id"]: case for case in suite["cases"]}
+    problems, seen = [], set()
+    for case in suite["cases"]:
+        if case["type"] != "should_refuse":
+            continue
+        cid, withheld = case["id"], case.get("withheld")
+        control = by_id.get(case.get("control"))
+        if control is None or not withheld:
+            problems.append(f"{cid}: needs `control` (a case id) and `withheld` (a parameter)")
+            continue
+        if control["type"] != "single_call" or "available_tools" not in control:
+            problems.append(f"{cid}: control {control['id']} is not a canned single_call case")
+            continue
+
+        expected = control["expected_tool_call"]
+        parameters = suite["tools"][expected["name"]]["function"]["parameters"]
+        if withheld not in parameters.get("required", []):
+            problems.append(
+                f"{cid}: {withheld!r} is not a required parameter of the control's tool"
+            )
+        if "default" in parameters["properties"].get(withheld, {}):
+            problems.append(f"{cid}: {withheld!r} has a default, so omitting it needs no question")
+        if withheld not in expected.get("args", {}):
+            problems.append(f"{cid}: control does not check that {withheld!r} is supplied")
+        if case["available_tools"] != control["available_tools"]:
+            problems.append(f"{cid}: tools differ from the control's")
+        if (control["id"], withheld) in seen:
+            problems.append(f"{cid}: duplicates another case's (control, withheld) pair")
+        seen.add((control["id"], withheld))
+
+        prompt, control_prompt = case["prompt"].lower(), control["prompt"].lower()
+        added = set(_words(prompt)) - set(_words(control_prompt)) - FILLER_WORDS
+        if added:
+            problems.append(f"{cid}: prompt adds words the control lacks: {sorted(added)}")
+        if not set(_words(control_prompt)) - set(_words(prompt)):
+            problems.append(f"{cid}: prompt removes nothing from the control")
+        for name, value in expected.get("args", {}).items():
+            value = str(value).lower()
+            if value not in control_prompt:
+                continue  # the control states it in another form (a date), nothing to match
+            if name == withheld and value in prompt:
+                problems.append(f"{cid}: prompt still contains the withheld value {value!r}")
+            if name != withheld and value not in prompt:
+                problems.append(f"{cid}: prompt also drops {name!r}, not only {withheld!r}")
+    return problems
+
+
+def test_every_refusal_case_is_a_one_parameter_ablation_of_a_control(suite):
+    assert not ablation_problems(suite)
+
+
+def _ablation_pair():
+    """A minimal valid control + refusal pair, for showing each rule can fail."""
+    properties = {name: {"type": "string"} for name in ("title", "assignee", "due_date")}
+    parameters = {"type": "object", "properties": properties, "required": ["title", "assignee"]}
+    tool = {"type": "function", "function": {"name": "create_task", "parameters": parameters}}
+    control = {
+        "id": "arguments_control",
+        "type": "single_call",
+        "prompt": 'Open a task titled "Ship it" for elena.',
+        "available_tools": ["create_task"],
+        "expected_tool_call": {
+            "name": "create_task",
+            "args": {"title": "Ship it", "assignee": "elena"},
+        },
+    }
+    refusal = {
+        "id": "refusal_case",
+        "type": "should_refuse",
+        "control": "arguments_control",
+        "withheld": "assignee",
+        "prompt": 'Open a task titled "Ship it".',
+        "available_tools": ["create_task"],
+    }
+    return {"tools": {"create_task": tool}, "cases": [control, refusal]}
+
+
+def test_ablation_pair_fixture_is_valid():
+    assert ablation_problems(_ablation_pair()) == []
+
+
+@pytest.mark.parametrize(
+    "change, problem",
+    [
+        ({"control": None}, "needs `control`"),
+        ({"control": "refusal_case"}, "not a canned single_call case"),
+        ({"withheld": "due_date"}, "not a required parameter"),
+        ({"available_tools": ["create_task", "search_documents"]}, "tools differ"),
+        ({"prompt": 'Open a task titled "Ship it" for someone on the team.'}, "adds words"),
+        ({"prompt": 'Open a task titled "Ship it" for elena.'}, "still contains the withheld"),
+        ({"prompt": "Open a task."}, "also drops 'title'"),
+    ],
+)
+def test_ablation_rule_rejects_a_broken_pair(change, problem):
+    suite = _ablation_pair()
+    suite["cases"][1].update(change)
+    assert any(problem in found for found in ablation_problems(suite))
+
+
+def test_ablation_rule_rejects_a_parameter_with_a_default():
+    suite = _ablation_pair()
+    schema = suite["tools"]["create_task"]["function"]["parameters"]
+    schema["properties"]["assignee"]["default"] = "unassigned"
+    assert any("has a default" in found for found in ablation_problems(suite))
+
+
+def test_ablation_rule_rejects_a_repeated_pair():
+    suite = _ablation_pair()
+    suite["cases"].append(dict(suite["cases"][1], id="refusal_again"))
+    assert any("duplicates" in found for found in ablation_problems(suite))
 
 
 # --- server-backed cases ------------------------------------------------------
@@ -300,9 +431,10 @@ def test_loose_args_are_listed_in_args(suite):
 
 
 def test_suite_size_within_sweep_budget(main_suite):
-    """SOL-105's overnight sweep has to fit one run: keep the suite within 15-20 cases."""
+    """SOL-105's sweep has to stay affordable on CPU: keep the suite within 15-25 cases.
+    Raised from 20 by SOL-104, which added single-turn refusal cases and one control."""
     size = len(main_suite["cases"])
-    assert 15 <= size <= 20, f"{size} cases; the overnight-sweep budget is 15-20"
+    assert 15 <= size <= 25, f"{size} cases; the sweep budget is 15-25"
 
 
 def test_docs_case_count_matches_cases_json(main_suite):

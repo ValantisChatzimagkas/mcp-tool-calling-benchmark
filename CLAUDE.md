@@ -4,7 +4,7 @@ Scores models on MCP-style tool calling via any OpenAI-compatible
 `/chat/completions` endpoint (Groq, or a local Ollama server via `BACKEND=ollama`).
 
 **Scope:** Tests OpenAI-format function-calling reliability for tools shaped like MCP
-tools. `cases.json` holds 20 cases: 14 canned cases with hand-written schemas and canned
+tools. `cases.json` holds 24 cases: 18 canned cases with hand-written schemas and canned
 results, which do not exercise the MCP protocol, and 6 server-backed cases
 (`mcp_servers`: `server_chaining`, `registry`, `collision`). `mcp_smoke.json` holds 3
 more server-backed cases as a smoke of the path. Server-backed cases exercise stdio
@@ -41,7 +41,7 @@ Managed with uv. Prefix everything with `uv run`; don't call `.venv/bin/python` 
 | `run_eval.py` | loads the suite, runs cases, writes results, CLI |
 | `journal.py` | per-run append-only journal behind `--resume` — file I/O only, no network, no config |
 | `throughput.py` | measures prompt/generation tok/s from Ollama's native `/api/chat` timings (`BACKEND=ollama` only) |
-| `cases.json` | the benchmark suite (data, not code): 14 canned + 6 server-backed cases |
+| `cases.json` | the benchmark suite (data, not code): 18 canned + 6 server-backed cases |
 | `mcp_smoke.json` | 3 server-backed cases that prove the live-server path |
 | `fixtures/` | seed data copied into each run's sandbox |
 
@@ -95,13 +95,15 @@ the numbers don't support.
    model clears every run. Don't quote an overall figure without noting how much of it
    is ceiling categories.
 4. **Name the ground-truth assumption behind any refusal-based claim.** `should_refuse`
-   cases encode a debatable policy — that a model must ask rather than resolve ambiguity
-   itself. `refusal_relative_date` ("next Tuesday") is the concrete contested case — see
-   README's Known limitations. State the assumption alongside the number; don't present
-   it as settled.
+   cases encode a debatable policy — that a model must ask for a required value it was
+   not given rather than fill it in itself. The labels are rule-derived (each case is a
+   control with one required parameter removed — `docs/cases.md`, Refusal ground truth),
+   not independently annotated; `refusal_relative_date` ("next Tuesday") was dropped as
+   contested. State the assumption and "rule-derived, not independently annotated"
+   alongside the number; don't present it as settled.
 5. **Scope every capability claim to what was actually tested.** Results from
    Groq-hosted inference license "reliable under Groq-hosted inference"; the Ollama CPU
-   run (`docs/local-ollama.md`: the 20-case suite, 1 run per case, one laptop) licenses only
+   run (`docs/local-ollama.md`: the pre-SOL-104 20-case suite, 1 run per case, one laptop) licenses only
    that scoped sentence, and other serving stacks stay untested — never "good candidate
    for self-hosting". See README's Scope
    section; it exists because "MCP Tool-Calling Benchmark" oversold what this tests
@@ -131,7 +133,7 @@ the numbers don't support.
   prevent this by itself; the retry-with-backoff in `client.py` is what actually
   recovers the run. Don't "fix" qwen's retries by cranking the delay up further without
   checking `x-ratelimit-*` headers first — request-count pacing isn't the lever.
-  Repeats make the full sweep ~180 base calls and 10+ minutes long; use `--runs 1` with
+  Repeats make the full sweep ~216 base calls and 10+ minutes long; use `--runs 1` with
   `--cases` when smoke-testing.
 - A failing benchmark case usually means the *model* got it wrong. Confirm the harness
   is actually wrong before changing scoring logic to make a case pass.
